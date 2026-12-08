@@ -116,6 +116,63 @@
   var DISTRIBUTEUR_30J_TOTAL = {
     ecoutes: 4645, ugc: '6,31 M', revenus: '145,74 €'
   };
+
+  /* --- Compteur LOCAL (v1.1.0, 8 déc. 2026) --------------------------------
+     La route serveur /api/listens/total n'existe pas encore (vérifié le
+     6 déc. 2026) : en attendant, les lectures sont comptées dans CE
+     navigateur (localStorage, aucune donnée personnelle, aucun envoi
+     réseau) et ajoutées à la base en ligne (tous sites). Dès que le GET
+     serveur réussit, le total serveur (tous les navigateurs) reprend le
+     dessus — le comptage local ne s'ajoute jamais par-dessus un total
+     serveur. Mise à jour à minuit pile : bascule du compteur
+     « aujourd'hui » dans l'historique par jour + relecture du total. */
+  var CLE_ECOUTES_LOCALES = 'fame-ecoutes-local-' + SITE + '-v1';
+  function chargerEcoutesLocales() {
+    try {
+      var brut = window.localStorage.getItem(CLE_ECOUTES_LOCALES);
+      if (!brut) return { total: 0, jour: '', aujourdhui: 0, parJour: {}, derniereCle: null };
+      var e = JSON.parse(brut);
+      return {
+        total: (typeof e.total === 'number' && e.total >= 0) ? Math.floor(e.total) : 0,
+        jour: (typeof e.jour === 'string') ? e.jour : '',
+        aujourdhui: (typeof e.aujourdhui === 'number' && e.aujourdhui >= 0) ? Math.floor(e.aujourdhui) : 0,
+        parJour: (e.parJour && typeof e.parJour === 'object') ? e.parJour : {},
+        derniereCle: (typeof e.derniereCle === 'string') ? e.derniereCle : null
+      };
+    } catch (err) { return { total: 0, jour: '', aujourdhui: 0, parJour: {}, derniereCle: null }; }
+  }
+  function sauverEcoutesLocales(e) {
+    try { window.localStorage.setItem(CLE_ECOUTES_LOCALES, JSON.stringify(e)); } catch (err) {}
+  }
+  function jourISO(d) {
+    var m = ('0' + (d.getMonth() + 1)).slice(-2);
+    var j = ('0' + d.getDate()).slice(-2);
+    return d.getFullYear() + '-' + m + '-' + j;
+  }
+  function basculerMinuitLocale(e, maintenant) {
+    var auj = jourISO(maintenant || new Date());
+    if (!e.jour) { e.jour = auj; return e; }
+    if (e.jour !== auj) {
+      e.parJour[e.jour] = (e.parJour[e.jour] || 0) + e.aujourdhui;
+      e.jour = auj; e.aujourdhui = 0; e.derniereCle = null;
+    }
+    return e;
+  }
+  function msJusquaMinuit() {
+    var d = new Date();
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1, 0, 0, 0, 0).getTime() - d.getTime();
+  }
+  function enregistrerEcouteLocale(mid, cleChargement) {
+    var e = chargerEcoutesLocales();
+    basculerMinuitLocale(e, new Date());
+    if (cleChargement && cleChargement === e.derniereCle) return;
+    if (cleChargement) e.derniereCle = cleChargement;
+    e.total += 1; e.aujourdhui += 1;
+    sauverEcoutesLocales(e);
+    dernierTotalConnu = BASE_APPROXIMATIVE + e.total;
+    dernierAujourdhuiConnu = e.aujourdhui;
+    rafraichirAffichage();
+  }
   var DELAI_POST_MS = 5000;       /* timeout du POST de signalement */
   var DELAI_GET_MS = 5000;        /* timeout du GET du total */
 
@@ -195,6 +252,7 @@
       if (typeof fetch !== 'function') return;
       var playId = genererPlayId();
       if (cleChargement) derniereCleSignalee = cleChargement;
+      enregistrerEcouteLocale(mid, cleChargement); /* comptage local (v1.1.0) */
       /* En arrière-plan, sans bloquer la lecture ; en cas d'échec, le
          compteur n'avance pas (aucune incrémentation locale inventée)
          — le prochain GET reflétera l'état réel du serveur. */
@@ -371,6 +429,13 @@
     }).catch(function () {
       /* Échec du GET : on garde la dernière valeur connue (ou la base
          2 141 191) et on l'indique. */
+      /* Route serveur absente : total local = base en ligne (tous sites)
+         + lectures de ce navigateur. */
+      var locales = chargerEcoutesLocales();
+      basculerMinuitLocale(locales, new Date());
+      sauverEcoutesLocales(locales);
+      dernierTotalConnu = BASE_APPROXIMATIVE + locales.total;
+      dernierAujourdhuiConnu = locales.aujourdhui;
       getEnEchec = true;
       rafraichirAffichage();
     });
@@ -404,6 +469,20 @@
     /* Grand tableau « En chiffres » : relecture du total serveur
        toutes les 15 min (décision Steve 5 déc. 2026). */
     minuteurTableau = setInterval(chargerTotal, INTERVALLE_TABLEAU_MS);
+
+    /* Mise à jour à minuit pile (8 déc. 2026) : bascule du compteur local
+       « aujourd'hui » + relecture du total, puis on reprogramme la
+       minuit suivante. */
+    (function programmerMinuit() {
+      setTimeout(function () {
+        var locales = chargerEcoutesLocales();
+        basculerMinuitLocale(locales, new Date());
+        sauverEcoutesLocales(locales);
+        chargerTotal();
+        programmerMinuit();
+      }, msJusquaMinuit() + 1000);
+    })();
+
   }
 
   if (document.readyState === 'loading') {
