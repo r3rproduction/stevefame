@@ -21,7 +21,7 @@
      lecture automatique, totale, aléatoire, sans répétition avant la fin
      d'un cycle — Fisher-Yates, chaque titre exactement 1 fois par cycle),
      lecture des sections Top 25 (#top25), Booking (#booking) et
-     discographie (#discographie, 667 titres / lecteur-playlist.json) ;
+     discographie (#discographie, 633 titres / lecteur-playlist.json) ;
    - SECOURS (précision Steve 2026-12-05 23:17 EST) : le portail accepte
      aussi les tâches HORS de son rôle quand le répartiteur les lui confie
      en secours (spécialiste saturé, hors ligne, bascule) — À CONDITION de
@@ -182,8 +182,8 @@
   /* Faits compteurs — documentés, jamais présentés comme mesurés. */
   var LISTENS_BASE_APPROX = 1813000; /* base approximative, documentée 6 déc. 2026 — total 1 813 000 = 830 199 YouTube + 500 000 Spotify (par décision de Steve) + 32 965 Audiomack + 4 801 SoundCloud + 200 000 Wiseband + 234 860 UGC + 10 000 iMusician (= 1 812 825 → 1 813 000) ; à re-vérifier avec Wiseband / iMusician ; jamais présentée comme mesurée */
   var LISTENS_BASE_AT = "2026-12-05";
-  var PLAYLIST_TITLES_TOTAL = 667; /* lecteur-playlist.json : 667 titres / 442 jouables (documenté §7) */
-  var PLAYLIST_TITLES_PLAYABLE = 442;
+  var PLAYLIST_TITLES_TOTAL = 633; /* lecteur-playlist.json : 633 titres / 424 jouables (documenté §7) */
+  var PLAYLIST_TITLES_PLAYABLE = 424;
 
   /* ---------- État ---------- */
   var state = {
@@ -933,7 +933,7 @@
             promoRoute: promoRoute,
             top25: { present: top25Present, entries: top25Entries, stagingOnly: true, note: "Top 25 = staging seulement, non poussé (feu vert non donné)" },
             booking: { present: bookingPresent, stagingOnly: true, note: "Booking = staging seulement, non poussé (feu vert non donné)" },
-            discography: { cardsInDom: discoCards, playlistTitlesTotal: PLAYLIST_TITLES_TOTAL, playlistTitlesPlayable: PLAYLIST_TITLES_PLAYABLE, note: "667 titres / 442 jouables (lecteur-playlist.json, documenté §7)" }
+            discography: { cardsInDom: discoCards, playlistTitlesTotal: PLAYLIST_TITLES_TOTAL, playlistTitlesPlayable: PLAYLIST_TITLES_PLAYABLE, note: "633 titres / 424 jouables (lecteur-playlist.json, documenté §7)" }
           },
           via: "DOM + GET /api/listens/total (sonde POST /api/promo/validate supprimée 2026-12-06)"
         };

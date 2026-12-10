@@ -47,22 +47,22 @@
    * 2 nouvelles adresses répondent 404 ; les 14 autres sont en 200.
    * Même liste dans ~/workspace/fame-software/hyperliaison-16-sites/registre-16-sites.json */
   var SITES16 = [
-    { name: "Fame Software", url: "https://thefamecorporation.github.io/famesoftware/", cat: "portail" },
-    { name: "The Fame Corporation", url: "https://thefamecorporation.github.io/thefamecorporation/", cat: "portail" },
-    { name: "R3R Production", url: "https://thefamecorporation.github.io/r3rproduction/", cat: "portail" },
-    { name: "Steve Fame", url: "https://r3rproduction.github.io/stevefame/", cat: "artiste" },
-    { name: "Fame Style", url: "https://r3rproduction.github.io/famestyle/", cat: "artiste" },
-    { name: "Chikas", url: "https://r3rproduction.github.io/chikas/", cat: "artiste" },
-    { name: "El-Padré de la Cornus", url: "https://r3rproduction.github.io/elpadredelacornus/", cat: "artiste" },
-    { name: "King Cognac Bear", url: "https://r3rproduction.github.io/kingcognacbear/", cat: "artiste" },
-    { name: "F.T.N.", url: "https://r3rproduction.github.io/ftn/", cat: "artiste" },
-    { name: "Relay", url: "https://thefamecorporation.github.io/relay/", cat: "application" },
-    { name: "OMEGA AI", url: "https://thefamecorporation.github.io/omega-ai/", cat: "application" },
-    { name: "MarketPulse", url: "https://thefamecorporation.github.io/marketpulse/", cat: "application" },
-    { name: "Business Ultimum", url: "https://thefamecorporation.github.io/business-ultimum/", cat: "application" },
-    { name: "Bunkers OS Zeta", url: "https://thefamecorporation.github.io/bunkers-os-zeta/", cat: "application" },
-    { name: "WB1", url: "https://thefamecorporation.github.io/wb1/", cat: "application" },
-    { name: "XchanGe", url: "https://thefamecorporation.github.io/xchange/", cat: "application" }
+    { name: "Fame Software", url: "https://thefamecorporation.github.io/famesoftware", cat: "portail" },
+    { name: "The Fame Corporation", url: "https://thefamecorporation.github.io/thefamecorporation", cat: "portail" },
+    { name: "R3R Production", url: "https://thefamecorporation.github.io/r3rproduction", cat: "portail" },
+    { name: "Steve Fame", url: "https://r3rproduction.github.io/stevefame", cat: "artiste" },
+    { name: "Fame Style", url: "https://r3rproduction.github.io/famestyle", cat: "artiste" },
+    { name: "Chikas", url: "https://r3rproduction.github.io/chikas", cat: "artiste" },
+    { name: "El-Padré de la Cornus", url: "https://r3rproduction.github.io/elpadredelacornus", cat: "artiste" },
+    { name: "King Cognac Bear", url: "https://r3rproduction.github.io/kingcognacbear", cat: "artiste" },
+    { name: "F.T.N.", url: "https://r3rproduction.github.io/ftn", cat: "artiste" },
+    { name: "Relay", url: "https://thefamecorporation.github.io/relay", cat: "application" },
+    { name: "OMEGA AI", url: "https://thefamecorporation.github.io/omega-ai", cat: "application" },
+    { name: "MarketPulse", url: "https://thefamecorporation.github.io/marketpulse", cat: "application" },
+    { name: "Business Ultimum", url: "https://thefamecorporation.github.io/business-ultimum", cat: "application" },
+    { name: "Bunkers OS Zeta", url: "https://thefamecorporation.github.io/bunkers-os-zeta", cat: "application" },
+    { name: "WB1", url: "https://thefamecorporation.github.io/wb1", cat: "application" },
+    { name: "XchanGe", url: "https://thefamecorporation.github.io/xchange", cat: "application" }
   ];
   var TIMEOUT_MS = 8000;
 
@@ -286,7 +286,7 @@
             return n.indexOf("xchange") !== -1 || u.indexOf("/xchange") !== -1;
           });
           if (!xcInList) {
-            html += rowLink("XchanGe", "https://thefamecorporation.github.io/xchange/",
+            html += rowLink("XchanGe", "https://thefamecorporation.github.io/xchange",
               badge(t("Non enregistré", "Not registered"), "warn"),
               t("7e application, en ligne — absente de /api/apps/status, à enregistrer côté serveur.",
                 "7th app, online — missing from /api/apps/status, to be registered server-side."));
@@ -360,11 +360,11 @@
       if (!root) return;
       var as = root.getElementsByTagName("a");
       for (var k = 0; k < as.length; k++) {
-        if (as[k].getAttribute("href") === "https://thefamecorporation.github.io/stevefame") {
-          as[k].setAttribute("href", "https://r3rproduction.github.io/stevefame/");
+        if (as[k].getAttribute("href") === "https://r3rproduction.github.io/stevefame") {
+          as[k].setAttribute("href", "https://r3rproduction.github.io/stevefame");
         }
-        if (as[k].getAttribute("href") === "https://r3rproduction.github.io/xchange/") {
-          as[k].setAttribute("href", "https://thefamecorporation.github.io/xchange/");
+        if (as[k].getAttribute("href") === "https://thefamecorporation.github.io/xchange") {
+          as[k].setAttribute("href", "https://thefamecorporation.github.io/xchange");
         }
       }
     }
