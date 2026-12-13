@@ -13,8 +13,11 @@
  * v1.2.0 (2026-12-05, demande Steve 13:50-13:51 + 14:04 EST) : boîte
  * flottante UNIFIÉE de connexion (une seule modale, comme la boîte PIN
  * v1.1.0) — connexion / inscription / double PIN / empreinte / bêta /
- * VIP / Passer. Auto-ouverture à l'ouverture de la page si non connecté
- * et non skippé (sessionStorage fame-login-skipped-v1) ; la section
+ * VIP / Passer. Correction bêta 2026-12-11 : PIN/bêta ne sont plus
+ * silencieux. Lot C 2026-12-12 : « Passer » restauré sur les portails
+ * (règle Steve : Passer visible sur les portails, connexion obligatoire
+ * seulement sur les 7 applis ; fame-device.js attend la clé
+ * fame-login-skipped-v1). Auto-ouverture si non connecté et non skippé.
  * « Connexion » (#fame-connexion, état + bouton) rouvre la boîte.
  * GROS BOUTONS pour chaque option (>= 56 px, >= 17 px, pleine largeur).
  * Pont PIN <-> WebAuthn : écoute de 'fame-webauthn:login' (état +
@@ -192,6 +195,9 @@
       loginFingerprintUnavailable: "L'empreinte n'est pas disponible sur ce site pour le moment : connectez-vous avec votre courriel et votre mot de passe.",
       loginVipSoon: "VIP bientôt disponible — aucun compte VIP n'existe encore côté serveur. Les comptes VIP sont créés par Steve (administrateur) ; revenez quand l'accès VIP sera ouvert.",
       loginBetaNote: "L'inscription bêta se fait sur le portail Fame Software.",
+      loginBetaOpened: "L'inscription bêta se fait sur le portail Fame Software : un nouvel onglet vient de s'ouvrir.",
+      loginPinNeedLogin: "Connectez-vous d'abord avec votre courriel et votre mot de passe, puis vérifiez vos deux PIN.",
+      loginPinNeedSet: "Vous n'avez pas encore de PIN : définissez vos deux PIN ci-dessous.",
       loginSectionTitle: "Connexion",
       loginSectionLoggedOut: "Vous n'êtes pas connecté.",
       loginSectionOpen: "Ouvrir la boîte de connexion",
@@ -200,7 +206,7 @@
       loginSetPinsLede: "Choisissez deux PIN différents de 4 chiffres : ils protègent vos actions sensibles.",
       loginSetPinsSubmit: "Définir mes deux PIN",
       loginLater: "Plus tard",
-      loginSkipNote: "Vous pouvez passer sans vous connecter : la boîte ne s'ouvrira plus pendant cette visite. La section « Connexion » ci-dessous permet de la rouvrir à tout moment."
+      loginSkipNote: "Vous pouvez passer sans vous connecter : la boîte ne s'ouvrira plus pendant cette visite. Le menu « Connexion » permet de la rouvrir à tout moment."
     },
     en: {
       checking: "Checking whether two-factor PIN verification is available…",
@@ -266,6 +272,9 @@
       loginFingerprintUnavailable: "Fingerprint is not available on this site yet: please sign in with your email and password.",
       loginVipSoon: "VIP coming soon — no VIP account exists on the server yet. VIP accounts are created by Steve (administrator); come back when VIP access opens.",
       loginBetaNote: "Beta sign-up happens on the Fame Software portal.",
+      loginBetaOpened: "Beta sign-up happens on the Fame Software portal: a new tab has just opened.",
+      loginPinNeedLogin: "Sign in first with your email and password, then verify your two PINs.",
+      loginPinNeedSet: "You do not have PINs yet: set your two PINs below.",
       loginSectionTitle: "Sign in",
       loginSectionLoggedOut: "You are not signed in.",
       loginSectionOpen: "Open the sign-in box",
@@ -274,7 +283,7 @@
       loginSetPinsLede: "Choose two different 4-digit PINs: they protect your sensitive actions.",
       loginSetPinsSubmit: "Set my two PINs",
       loginLater: "Later",
-      loginSkipNote: "You can skip without signing in: the box will not open again during this visit. The “Sign in” section below reopens it at any time."
+      loginSkipNote: "You can skip without signing in: the box will not open again during this visit. The \u201cSign in\u201d menu reopens it at any time."
     }
   };
   function lang() {
@@ -1002,7 +1011,7 @@
         ".fame-pin-modal h3{margin:0 0 6px;font-size:1.05rem}" +
         ".fame-pin-modal .fame-pin-note{margin:0 0 12px}" +
         ".fame-pin-modal .fame-pin-status{margin:10px 0 0}" +
-        ".fame-pin-modal .fame-pin-status.error{color:#b3261e}" +
+        ".fame-pin-modal .fame-pin-status.error{color:#C2185B}" +
         ".fame-pin-modal-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}" +
         "#fame-pin-modal-open{position:fixed;right:16px;bottom:16px;z-index:9980;padding:12px 20px;min-height:48px;font-size:1rem;border-radius:999px;border:1px solid #111;background:#111;color:#fff;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.3)}" +
         "#fame-pin-modal-open[hidden]{display:none!important}";
@@ -1109,8 +1118,8 @@
      Voir l'en-tête v1.2.0. Règles : mots de passe / PIN jamais stockés,
      jamais affichés en clair, effacés après envoi ; jetons de session
      (15 min) en sessionStorage seulement, comme le reste du fichier. */
-  var LOGIN_SKIP_KEY = "fame-login-skipped-v1";
   var BETA_URL = "https://thefamecorporation.github.io/famesoftware#beta-relay";
+  var LOGIN_SKIP_KEY = "fame-login-skipped-v1";
   var loginEls = null;
   var loginOpen = false;
   var loginView = "menu";
@@ -1125,6 +1134,7 @@
     loginSkippedMem = true;
     try { sessionStorage.setItem(LOGIN_SKIP_KEY, "1"); } catch (e) { /* stockage indisponible */ }
   }
+
   function waLoggedIn() {
     try { return !!(global.FameWebAuthn && typeof global.FameWebAuthn.isLoggedIn === "function" && global.FameWebAuthn.isLoggedIn()); } catch (e) { return false; }
   }
@@ -1142,7 +1152,7 @@
       ".fame-login-title{font-size:1.05rem;margin:0 0 8px}" +
       ".fame-login-status{margin:0 0 12px;font-size:.92rem;color:var(--muted,#555)}" +
       ".fame-login-actions{display:flex;flex-wrap:wrap;gap:8px}" +
-      ".fame-wa[hidden]{display:none!important} .fame-wa{border:1px solid var(--line,#ccc);border-radius:12px;padding:16px 18px;margin:16px 0;background:var(--panel,#fff);color:var(--ink,#111)} .fame-wa-title{font-size:1.05rem;margin:0 0 8px} .fame-wa-lede{margin:0 0 12px;font-size:.92rem;color:var(--muted,#555)} .fame-wa-actions{display:flex;flex-wrap:wrap;gap:8px} .fame-wa-btn{appearance:none;padding:10px 16px;border:1px solid var(--line,#ccc);border-radius:999px;background:var(--panel,#fff);color:var(--ink,#111);font:inherit;font-weight:700;font-size:.92rem;cursor:pointer} .fame-wa-btn-primary{background:var(--ink,#111);color:var(--bg,#fff);border-color:var(--ink,#111)} .fame-wa-btn:disabled{opacity:.55;cursor:wait} .fame-wa-btn-small{padding:6px 12px;font-size:.85rem} .fame-wa-register{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#ccc)} .fame-wa-label{display:block;font-size:.85rem;font-weight:700;margin-bottom:6px} .fame-wa-input{display:block;width:100%;max-width:320px;padding:9px 12px;margin-bottom:10px;border:1px solid var(--line,#ccc);border-radius:8px;background:var(--panel,#fff);color:var(--ink,#111);font:inherit} .fame-wa-note{font-size:.85rem;color:var(--muted,#555);margin:8px 0 0} .fame-wa-status{margin:12px 0 0;font-size:.92rem} .fame-wa-status.error{color:#b3261e} .fame-wa-manage{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#ccc)} .fame-wa-subtitle{font-size:.95rem;margin:0 0 8px} .fame-wa-list{list-style:none;margin:0;padding:0;display:grid;gap:8px} .fame-wa-cred{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.9rem} .fame-wa-list-status{font-size:.9rem;color:var(--muted,#555);margin:0 0 8px}" +
+      ".fame-wa[hidden]{display:none!important} .fame-wa{border:1px solid var(--line,#ccc);border-radius:12px;padding:16px 18px;margin:16px 0;background:var(--panel,#fff);color:var(--ink,#111)} .fame-wa-title{font-size:1.05rem;margin:0 0 8px} .fame-wa-lede{margin:0 0 12px;font-size:.92rem;color:var(--muted,#555)} .fame-wa-actions{display:flex;flex-wrap:wrap;gap:8px} .fame-wa-btn{appearance:none;padding:10px 16px;border:1px solid var(--line,#ccc);border-radius:999px;background:var(--panel,#fff);color:var(--ink,#111);font:inherit;font-weight:700;font-size:.92rem;cursor:pointer} .fame-wa-btn-primary{background:var(--ink,#111);color:var(--bg,#fff);border-color:var(--ink,#111)} .fame-wa-btn:disabled{opacity:.55;cursor:wait} .fame-wa-btn-small{padding:6px 12px;font-size:.85rem} .fame-wa-register{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#ccc)} .fame-wa-label{display:block;font-size:.85rem;font-weight:700;margin-bottom:6px} .fame-wa-input{display:block;width:100%;max-width:320px;padding:9px 12px;margin-bottom:10px;border:1px solid var(--line,#ccc);border-radius:8px;background:var(--panel,#fff);color:var(--ink,#111);font:inherit} .fame-wa-note{font-size:.85rem;color:var(--muted,#555);margin:8px 0 0} .fame-wa-status{margin:12px 0 0;font-size:.92rem} .fame-wa-status.error{color:#C2185B} .fame-wa-manage{margin-top:14px;padding-top:12px;border-top:1px solid var(--line,#ccc)} .fame-wa-subtitle{font-size:.95rem;margin:0 0 8px} .fame-wa-list{list-style:none;margin:0;padding:0;display:grid;gap:8px} .fame-wa-cred{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.9rem} .fame-wa-list-status{font-size:.9rem;color:var(--muted,#555);margin:0 0 8px}" +
       "#fame-login-modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9990;display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}" +
       "#fame-login-modal-overlay[hidden]{display:none!important}" +
       ".fame-login-modal{background:#fff;color:#111;border-radius:16px;max-width:420px;width:100%;padding:20px;box-sizing:border-box;box-shadow:0 12px 40px rgba(0,0,0,.35);max-height:calc(100vh - 32px);overflow-y:auto}" +
@@ -1154,7 +1164,7 @@
       ".fame-login-label{display:block;font-size:.9rem;font-weight:700;margin:12px 0 6px}" +
       ".fame-login-input{display:block;width:100%;min-height:52px;padding:12px 14px;margin-bottom:10px;border:1px solid #ccc;border-radius:10px;background:#fff;color:#111;font:inherit;font-size:16px;box-sizing:border-box}" +
       ".fame-login-modal .fame-login-status{margin:12px 0 0;font-size:.95rem}" +
-      ".fame-login-modal .fame-login-status.error{color:#b3261e}" +
+      ".fame-login-modal .fame-login-status.error{color:#C2185B}" +
       ".fame-login-note{margin:12px 0 0;font-size:.85rem;color:#555}" +
       ".fame-login-modal .fame-pin-group{display:flex;gap:6px;margin-bottom:10px}" +
       ".fame-login-modal .fame-pin-box{width:44px;height:52px;text-align:center;font-size:1.3rem;padding:6px 0;border:1px solid #ccc;border-radius:8px;background:#fff;color:#111;font:inherit}" +
@@ -1188,9 +1198,9 @@
     });
     if (name === "menu") {
       var waBtn = document.getElementById("fame-login-btn-wa");
-      if (waBtn) waBtn.hidden = !webauthnReady();
+      if (waBtn) waBtn.hidden = false;
       var pinBtn = document.getElementById("fame-login-btn-pin");
-      if (pinBtn) pinBtn.hidden = !(isLoggedIn() && pinSet);
+      if (pinBtn) pinBtn.hidden = false;
     }
     if (name === "login") {
       var em = document.getElementById("fame-login-email");
@@ -1213,12 +1223,12 @@
     setText("fame-login-btn-beta", "loginMenuBeta");
     setText("fame-login-btn-vip", "loginMenuVip");
     setText("fame-login-btn-skip", "loginMenuSkip");
+    setText("fame-login-skip-note", "loginSkipNote");
     setText("fame-login-submit", "loginSubmit");
     setText("fame-login-signup-submit", "loginSignupSubmit");
     setText("fame-login-setpins-submit", "loginSetPinsSubmit");
     setText("fame-login-close-btn", "loginClose");
     setText("fame-login-vip-text", "loginVipSoon");
-    setText("fame-login-skip-note", "loginSkipNote");
     var backs = loginEls.dialog ? loginEls.dialog.querySelectorAll("[data-fame-login-back]") : [];
     for (var i = 0; i < backs.length; i++) backs[i].textContent = t("loginBack");
     var labels = loginEls.dialog ? loginEls.dialog.querySelectorAll(".fame-login-label") : [];
@@ -1294,7 +1304,7 @@
     on("fame-login-btn-login", function () { setLoginStatus(""); showLoginView("login"); });
     on("fame-login-btn-signup", function () { setLoginStatus(""); showLoginView("signup"); });
     on("fame-login-btn-wa", loginWithFingerprint);
-    on("fame-login-btn-pin", function () { closeLoginBox(false); openModal(false); });
+    on("fame-login-btn-pin", openPinFromLogin);
     on("fame-login-btn-beta", openBeta);
     on("fame-login-btn-vip", function () { setLoginStatus(""); showLoginView("vip"); });
     on("fame-login-btn-skip", function () { closeLoginBox(true); });
@@ -1332,6 +1342,7 @@
   function closeLoginBox(cancel) {
     if (!loginEls || !loginOpen) return;
     loginOpen = false;
+    if (cancel) setLoginSkipped();
     var pw = document.getElementById("fame-login-password");
     if (pw) pw.value = "";
     var pwNew = document.getElementById("fame-login-password-new");
@@ -1341,7 +1352,6 @@
     ["lm-new1", "lm-new1c", "lm-new2", "lm-new2c"].forEach(clearGroup);
     setLoginStatus("");
     loginEls.overlay.hidden = true;
-    if (cancel) setLoginSkipped();
     refreshLoginSection();
   }
 
@@ -1364,11 +1374,35 @@
     } catch (err) { setLoginStatus(errMessage(err, "empreinte"), true); }
   }
 
-  function openBeta() {
+  function openPinFromLogin() {
+    if (!isLoggedIn()) {
+      showLoginView("login");
+      setLoginStatus(t("loginPinNeedLogin"), true);
+      return;
+    }
+    if (!pinSet) {
+      showLoginView("pins");
+      setLoginStatus(t("loginPinNeedSet"), true);
+      return;
+    }
     closeLoginBox(false);
+    if (!openModal(false)) {
+      openLoginBox();
+      setLoginStatus(t("loginPinNeedLogin"), true);
+    }
+  }
+
+  function openBeta() {
     var target = document.getElementById("beta-relay");
-    if (target && target.scrollIntoView) { target.scrollIntoView({ block: "start" }); return; }
-    try { window.open(BETA_URL, "_blank", "noopener"); } catch (e) { window.location.href = BETA_URL; }
+    if (target && target.scrollIntoView) {
+      closeLoginBox(false);
+      target.scrollIntoView({ block: "start" });
+      return;
+    }
+    var opened = null;
+    try { opened = window.open(BETA_URL, "_blank", "noopener"); } catch (e) { opened = null; }
+    if (opened) setLoginStatus(t("loginBetaOpened"));
+    else setLoginStatus(t("loginBetaNote") + " " + BETA_URL, true);
   }
 
   function doLoginModal() {
