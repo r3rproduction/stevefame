@@ -478,6 +478,20 @@ top.addEventListener('click',function(){var b=document.getElementById('fame-shar
 sync();setInterval(sync,1000);})();
 </script>
 <!-- PARTAGER-HAUT-2026 END -->
+<!-- PROMO-IMAGE-2-MILLIONS-2026-12-15 START -->
+<section id="promo-image-2-millions" aria-label="Promotion 2 millions d'écoutes totales — 1 mois gratuit / Celebrating 2 million total listens — 1 month free" style="box-sizing:border-box;max-width:920px;margin:18px auto 8px;padding:0 16px;text-align:center">
+<img id="promo-image-fr" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="On fête 2 millions d'écoutes totales — Promo spéciale — 1 mois gratuit — Download en 1 clic" width="1600" height="900" decoding="async" style="box-sizing:border-box;display:block;width:100%;height:auto;border-radius:18px;border:2px solid #d40000;margin:0 auto 14px;background:#000">
+<img id="promo-image-en" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="Celebrating 2 Million Total Listens — Special Promo — 1 Month Free — One-Click Download" width="1600" height="900" loading="lazy" decoding="async" style="box-sizing:border-box;display:block;width:100%;height:auto;border-radius:18px;border:2px solid #d40000;margin:0 auto;background:#000">
+</section>
+<script>
+(function(){var promo=document.getElementById('promo-image-2-millions');if(!promo)return;var until=Date.parse('2027-01-16T03:26:54.000Z');function expired(){return Date.now()>=until;}if(expired()){promo.hidden=true;return;}
+function load(id,file,key){var sc=document.createElement('script');sc.src=file;sc.onload=function(){if(window[key]&&!expired())document.getElementById(id).src=window[key];};document.body.appendChild(sc);}
+load('promo-image-fr','assets/promo-2-millions-fr-data.js?v=20261215','__promo2mFr');
+load('promo-image-en','assets/promo-2-millions-en-data.js?v=20261215','__promo2mEn');
+setInterval(function(){if(expired())promo.hidden=true;},30000);})();
+</script>
+<!-- PROMO-IMAGE-2-MILLIONS-2026-12-15 END -->
+
 
 <nav>
 <a href="#biographie" onclick="showSection('biographie');return false;" data-fr="Biographie" data-en="Biography">Biographie</a>
@@ -2129,6 +2143,6 @@ window.BunkerAutoLogout={idleSeconds:900,warningSeconds:840,logoutNow:logout,las
   new MutationObserver(function(){if(creator)render();}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
-<script src="assets/creator-auto-download.js?v=20261215-free-month2" defer></script>
+<script src="assets/creator-auto-download.js?v=20261215-free-month" defer></script>
 </body>
 </html>
