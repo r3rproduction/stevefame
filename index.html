@@ -454,6 +454,18 @@ input,select,textarea{font-size:16px!important}
 <h1>STEVE <span class="gold">FAME</span></h1>
 <p class="tagline" data-fr="Rappeur et producteur — Fondateur de The Fame Corporation" data-en="Rapper and producer — Founder of The Fame Corporation">Rappeur et producteur — Fondateur de The Fame Corporation</p>
 </header>
+<!-- PARTAGER-HAUT-2026 START -->
+<div id="fame-share-top-wrap" style="text-align:center;margin:18px auto 6px;padding:0 16px">
+<button id="fame-share-top-button" type="button" data-fr="Partager" data-en="Share" aria-label="Partager" style="min-height:56px;padding:14px 34px;font-size:20px;font-weight:800;background:#fff;color:#000;border:3px solid #d40000;border-radius:999px;cursor:pointer;font-family:inherit">Partager</button>
+</div>
+<script>
+(function(){var top=document.getElementById('fame-share-top-button');if(!top)return;
+function sync(){var b=document.getElementById('fame-share-button');if(b&&b.textContent.trim()){top.textContent=b.textContent.trim();top.setAttribute('aria-label',top.textContent);}}
+top.addEventListener('click',function(){var b=document.getElementById('fame-share-button');if(b){b.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){b.click();},350);}else if(navigator.share){navigator.share({title:document.title,url:location.href}).catch(function(){});}});
+sync();setInterval(sync,1000);})();
+</script>
+<!-- PARTAGER-HAUT-2026 END -->
+
 <nav>
 <a href="#biographie" onclick="showSection('biographie');return false;" data-fr="Biographie" data-en="Biography">Biographie</a>
 <a href="#booking" onclick="showSection('booking');return false;" data-fr="Booking" data-en="Booking">Booking</a>
