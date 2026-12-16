@@ -1,5 +1,7 @@
 /* CREATOR-AUTO-DOWNLOAD-ONE-CLICK-2026-12-15
-   Compte createur seulement : un clic lance, en sequence, le telechargement
+   FREE-MONTH-ALL-USERS-2026-12-15 (Steve Fame seulement) : gratuit
+   pour TOUS jusqu'au 2027-01-15 22:26:54 EST, puis compte createur
+   seulement. Un clic lance, en sequence, le telechargement
    de toutes les MP3 telechargeables de la page artiste. Le droit est verifie
    cote serveur avant l'affichage et de nouveau avant le depart. Aucun
    telechargement automatique au chargement de la page. */
@@ -15,6 +17,12 @@
     ftn: { manifest: 'assets/mp3/manifest.json', base: MP3_SERVER + 'r3r/ftn/' }
   };
 
+  var FREE_ALL_UNTIL = { stevefame: Date.parse('2027-01-16T03:26:54.000Z') };
+  var wasFreeAll = false;
+  function freeAllActive() {
+    var until = FREE_ALL_UNTIL[siteKey()] || 0;
+    return until > 0 && Date.now() < until;
+  }
   var running = false;
   var cancelRequested = false;
   var abortController = null;
@@ -165,8 +173,11 @@
     var count = knownCount === null ? '' : ' (' + knownCount + ')';
     button.textContent = running
       ? text('Auto-download en cours…', 'Auto-download in progress…')
-      : text('Auto-download — toutes les MP3' + count + ' en 1 clic',
-             'Auto-download — all MP3s' + count + ' in 1 click');
+      : freeAllActive()
+        ? text('Auto-download GRATUIT — toutes les MP3' + count + ' en 1 clic',
+               'FREE auto-download — all MP3s' + count + ' in 1 click')
+        : text('Auto-download — toutes les MP3' + count + ' en 1 clic',
+               'Auto-download — all MP3s' + count + ' in 1 click');
     button.setAttribute('aria-label', button.textContent);
     cancelButton.textContent = text('Annuler', 'Cancel');
     cancelButton.setAttribute('aria-label', cancelButton.textContent);
@@ -194,6 +205,31 @@
   function refreshVisibility(force) {
     var token = '';
     try { token = localStorage.getItem('fame-login-session') || ''; } catch (e) {}
+    var free = freeAllActive();
+    if (free !== wasFreeAll) { wasFreeAll = free; force = true; }
+    if (free) {
+      placePanel();
+      wrap.hidden = false;
+      refreshLabels();
+      if (!running) {
+        setStatus('Gratuit pour tous jusqu’au 15 janvier 2027 à 22 h 26 (heure de l’Est). Après, seul le compte créateur pourra continuer.',
+                  'Free for everyone until January 15, 2027 at 10:26 PM EST. After that, only the creator account can continue.');
+      }
+      if (knownCount === null) {
+        collectUrls().then(function (urls) {
+          knownCount = urls.length;
+          refreshLabels();
+        }).catch(function () {});
+      }
+      if (token && token !== lastToken) {
+        lastToken = token;
+        verifyCreator().then(function (ok) { creatorVerified = ok; });
+      } else if (!token) {
+        lastToken = token;
+        creatorVerified = false;
+      }
+      return;
+    }
     if (!force && token === lastToken) {
       if (creatorVerified) refreshLabels();
       return;
@@ -224,11 +260,12 @@
     button.disabled = true;
     cancelButton.hidden = false;
     refreshLabels();
-    setStatus('Vérification du compte créateur…', 'Checking creator account…');
+    setStatus(freeAllActive() ? 'Préparation de l’auto-download gratuit…' : 'Vérification du compte créateur…',
+              freeAllActive() ? 'Preparing free auto-download…' : 'Checking creator account…');
 
     verifyCreator().then(function (ok) {
-      if (!ok) {
-        creatorVerified = false;
+      creatorVerified = ok;
+      if (!ok && !freeAllActive()) {
         wrap.hidden = true;
         throw new Error('creator-not-verified');
       }
@@ -247,6 +284,11 @@
       urls.forEach(function (url, index) {
         chain = chain.then(function () {
           if (cancelRequested) return null;
+          if (!freeAllActive() && !creatorVerified) {
+            cancelRequested = true;
+            wrap.hidden = true;
+            return null;
+          }
           setStatus('Auto-download : ' + (index + 1) + ' / ' + urls.length +
                     ' — ' + filenameFor(url),
                     'Auto-download: ' + (index + 1) + ' / ' + urls.length +
