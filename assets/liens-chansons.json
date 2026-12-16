@@ -12,12 +12,12 @@
   "soundcloud": "production-list.json (URL directe par titre)"
  },
  "stats": {
-  "total": 763,
-  "qq": 498,
+  "total": 762,
+  "qq": 497,
   "autonomes": 245,
   "instrumentaux": 20,
   "mp3": {
-   "manquant": 207,
+   "manquant": 206,
    "disponible": 264,
    "retire": 2,
    "produit-manifeste-a-jour": 31,
@@ -28,20 +28,20 @@
   },
   "ecoute": {
    "qq": 240,
-   "youtube-extraction": 193,
+   "youtube-extraction": 192,
    "youtube-titre-duree": 34,
    "audiomack": 81,
    "youtube-portail": 43,
    "soundcloud": 172
   },
   "deux_liens": 389,
-  "ecoute_sans_mp3": 374,
+  "ecoute_sans_mp3": 373,
   "mp3_sans_ecoute": 0,
   "ni_l_un_ni_l_autre": 0,
   "qq_deux_liens": 63,
-  "qq_sans_mp3": 177,
+  "qq_sans_mp3": 176,
   "qq_ecoute_qq_seulement": 240,
-  "qq_ecoute_yt": 226,
+  "qq_ecoute_yt": 225,
   "qq_ecoute_am_sc": 32
  },
  "titres": [
@@ -2228,24 +2228,6 @@
     "statut": "manquant",
     "cle_r2": null,
     "raison": "aucune source YouTube trouvée"
-   }
-  },
-  {
-   "mid": "002veidS2N24ix",
-   "titre": "**** your System",
-   "album": "**** your System (Explicit)",
-   "date_album": "2020-06-01",
-   "duree_s": 158,
-   "type": "chanson",
-   "ecoute": {
-    "url": "https://www.youtube.com/watch?v=j7Pr7XBTmhk",
-    "source": "youtube-extraction"
-   },
-   "mp3": {
-    "url": null,
-    "statut": "manquant",
-    "cle_r2": null,
-    "raison": "lien actuel joue une autre chanson ou un fragment — aucun remplacement vérifié (2e passe 2026-12-05)"
    }
   },
   {

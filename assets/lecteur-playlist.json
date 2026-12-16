@@ -1,8 +1,8 @@
 {
  "genere_le": "2026-12-09 23:21 (corrigé groupe E)",
- "total": 633,
+ "total": 632,
  "jouables": 424,
- "non_jouables": 209,
+ "non_jouables": 208,
  "titres": [
   {
    "titre": "Le Trc",
@@ -1460,21 +1460,6 @@
    "duree": "3:14",
    "duree_s": 194,
    "audit": "melange"
-  },
-  {
-   "titre": "**** your System",
-   "album": "**** your System",
-   "annee": "2020",
-   "date_album": "2020-06-01",
-   "pochette": "assets/covers/your-system.jpg",
-   "mid": "002veidS2N24ix",
-   "mp3_url": null,
-   "jouable": false,
-   "ecoute_url": null,
-   "ecoute_label": null,
-   "audit": "melange",
-   "duree_s": 345.42,
-   "duree": "5:45"
   },
   {
    "titre": "CHUN-LI",
