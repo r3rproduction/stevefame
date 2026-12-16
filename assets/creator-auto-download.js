@@ -1,9 +1,9 @@
 /* CREATOR-AUTO-DOWNLOAD-ONE-CLICK-2026-12-15
-   FREE-MONTH-ALL-USERS-2026-12-15 (Steve Fame seulement) : gratuit
-   pour TOUS jusqu'au 2027-01-15 22:26:54 EST, puis compte createur
-   seulement. Un clic lance, en sequence, le telechargement
-   de toutes les MP3 telechargeables de la page artiste. Le droit est verifie
-   cote serveur avant l'affichage et de nouveau avant le depart. Aucun
+   MILLION-PROMO-RULE-2026-12-15 : chaque nouveau cap d'un million au
+   compteur total documente relance un mois de download gratuit en 1 clic
+   pour TOUS sur la page de l'artiste; apres l'echeance, compte createur
+   seulement (gratuit a vie). Un clic lance, en sequence, le telechargement
+   de toutes les MP3 telechargeables de la page artiste. Aucun
    telechargement automatique au chargement de la page. */
 (function () {
   'use strict';
@@ -17,10 +17,34 @@
     ftn: { manifest: 'assets/mp3/manifest.json', base: MP3_SERVER + 'r3r/ftn/' }
   };
 
-  var FREE_ALL_UNTIL = { stevefame: Date.parse('2027-01-16T03:26:54.000Z') };
+  /* Etat promo par artiste. Le recompte de minuit met a jour ce bloc
+     seulement apres un nouveau cap d'un million prouve par une source
+     datee et verifiable, puis verifie la page en direct. */
+  var MILLION_PROMOS = {
+    stevefame: {
+      milestone_millions: 2, next_milestone_millions: 3,
+      free_until: '2027-01-16T03:26:54.000Z',
+      free_until_fr: '15 janvier 2027 à 22 h 26 (heure de l’Est)',
+      free_until_en: 'January 15, 2027 at 10:26 PM EST'
+    },
+    chikas: { milestone_millions: 0, next_milestone_millions: 1, free_until: null },
+    elpadredelacornus: { milestone_millions: 0, next_milestone_millions: 1, free_until: null },
+    kingcognacbear: { milestone_millions: 0, next_milestone_millions: 1, free_until: null },
+    famestyle: {
+      milestone_millions: 6, next_milestone_millions: 7,
+      free_until: '2027-01-16T03:38:14.000Z',
+      free_until_fr: '15 janvier 2027 à 22 h 38 (heure de l’Est)',
+      free_until_en: 'January 15, 2027 at 10:38 PM EST'
+    },
+    ftn: { milestone_millions: 0, next_milestone_millions: 1, free_until: null }
+  };
   var wasFreeAll = false;
+  function millionPromo() {
+    return MILLION_PROMOS[siteKey()] || null;
+  }
   function freeAllActive() {
-    var until = FREE_ALL_UNTIL[siteKey()] || 0;
+    var promo = millionPromo();
+    var until = promo && promo.free_until ? Date.parse(promo.free_until) : 0;
     return until > 0 && Date.now() < until;
   }
   var running = false;
@@ -30,13 +54,18 @@
   var creatorVerified = false;
   var knownCount = null;
 
+  var ARTIST_SITES = {
+    stevefame: true, chikas: true, elpadredelacornus: true,
+    kingcognacbear: true, famestyle: true, ftn: true
+  };
+
   function siteKey() {
     var host = (location.hostname || '').toLowerCase();
     var first = host.split('.')[0];
-    if (MANIFEST_SITES[first]) return first;
+    if (ARTIST_SITES[first]) return first;
     var parts = location.pathname.split('/').filter(Boolean);
     for (var i = 0; i < parts.length; i++) {
-      if (MANIFEST_SITES[parts[i]]) return parts[i];
+      if (ARTIST_SITES[parts[i]]) return parts[i];
     }
     return first;
   }
@@ -212,8 +241,9 @@
       wrap.hidden = false;
       refreshLabels();
       if (!running) {
-        setStatus('Gratuit pour tous jusqu’au 15 janvier 2027 à 22 h 26 (heure de l’Est). Après, seul le compte créateur pourra continuer.',
-                  'Free for everyone until January 15, 2027 at 10:26 PM EST. After that, only the creator account can continue.');
+        var promo = millionPromo() || {};
+        setStatus('Gratuit pour tous jusqu’au ' + (promo.free_until_fr || '') + '. Après, seul le compte créateur pourra continuer.',
+                  'Free for everyone until ' + (promo.free_until_en || '') + '. After that, only the creator account can continue.');
       }
       if (knownCount === null) {
         collectUrls().then(function (urls) {

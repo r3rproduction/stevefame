@@ -1502,7 +1502,7 @@ function bundleSoonText(){return isEn()?'Payment coming soon — the 25-song bun
 function bundle5Text(){return isEn()?'5 songs of your choice — $1.79 CAD':'5 chansons au choix — 1,79 $ CA';}
 function bundle5FreeText(){return isEn()?'Download my 5 songs — free':'Télécharger mes 5 chansons — gratuit';}
 function bundle5SoonText(){return isEn()?'Payment coming soon — the 5-song bundle at $1.79 CAD is on its way':'Paiement bientôt disponible — le forfait 5 chansons à 1,79 $ CA arrive';}
-function promoOkText(){if(freeAllActive()&&!window.__fameCreatorLifetime)return isEn()?'Free downloads for everyone until January 15, 2027 at 10:26 PM EST \u2014 auto-download in 1 click included. After that date, only the creator account keeps free auto-download.':'T\u00e9l\u00e9chargements gratuits pour tous jusqu\'au 15 janvier 2027 \u00e0 22 h 26 (heure de l\'Est) \u2014 auto-download en 1 clic inclus. Apr\u00e8s cette date, seul le compte cr\u00e9ateur garde l\'auto-download gratuit.';if(window.__fameCreatorLifetime)return isEn()?'Creator account \u2014 all downloads free for life':'Compte cr\u00e9ateur \u2014 tous les t\u00e9l\u00e9chargements gratuits \u00e0 vie';var b=isEn()?'Code accepted — free unlimited downloads':'Code accepté — téléchargements gratuits et illimités';var d=promoFmtDate(promoExpiresAt);return d?b+(isEn()?' (valid until '+d+')':' (valide jusqu\'au '+d+')'):b;}
+function promoOkText(){if(freeAllActive()&&!window.__fameCreatorLifetime)return freeAllText();if(window.__fameCreatorLifetime)return isEn()?'Creator account \u2014 all downloads free for life':'Compte cr\u00e9ateur \u2014 tous les t\u00e9l\u00e9chargements gratuits \u00e0 vie';var b=isEn()?'Code accepted — free unlimited downloads':'Code accepté — téléchargements gratuits et illimités';var d=promoFmtDate(promoExpiresAt);return d?b+(isEn()?' (valid until '+d+')':' (valide jusqu\'au '+d+')'):b;}
 function promoBadText(){return isEn()?'Invalid code':'Code invalide';}
 function promoExpiredText(exp){var d=promoFmtDate(exp||promoExpiresAt);return d?(isEn()?('Code expired on '+d):('Code expiré le '+d)):(isEn()?'Code expired':'Code expiré');}
 function promoNetText(){return isEn()?'Could not verify — check your connection and try again.':'Vérification impossible — vérifiez la connexion puis réessayez.';}
@@ -1520,16 +1520,20 @@ function singleSoonText(){return isEn()?'Payment coming soon — this track at $
 var PROMO_API='https://fame-server.thastevefame.workers.dev/api/promo/validate';
 var promoExpiresAt=null;
 var promoUnlocked=false;
+/* MILLION-PROMO-RULE-2026-12-15: chaque nouveau cap d'un million au
+   compteur total documente relance un mois de download gratuit en
+   1 clic pour TOUS sur cette page; apres l'echeance, compte
+   createur seulement (gratuit a vie). Le recompte de minuit met a
+   jour ce bloc seulement apres un cap prouve par une source datee
+   et verifiable, puis verifie la page en direct. */
+var MILLION_PROMO={artist:'stevefame',milestone_millions:2,next_milestone_millions:3,documented_total:2141191,documented_total_is_floor:false,free_until:'2027-01-16T03:26:54.000Z',free_until_fr:'15 janvier 2027 à 22 h 26 (heure de l’Est)',free_until_en:'January 15, 2027 at 10:26 PM EST'};
+function freeAllActive(){var t=MILLION_PROMO.free_until?Date.parse(MILLION_PROMO.free_until):0;return t>0&&Date.now()<t;}
+function freeAllText(){var en=(document.documentElement.lang||'').toLowerCase().indexOf('en')===0;return en?'Free downloads for everyone until '+MILLION_PROMO.free_until_en+' \u2014 auto-download in 1 click included. After that date, only the creator account keeps free auto-download.':'T\u00e9l\u00e9chargements gratuits pour tous jusqu\'au '+MILLION_PROMO.free_until_fr+' \u2014 auto-download en 1 clic inclus. Apr\u00e8s cette date, seul le compte cr\u00e9ateur garde l\'auto-download gratuit.';}
+
 function promoReadStored(){try{var raw=localStorage.getItem('sf_promo');if(!raw)return false;var d=JSON.parse(raw);if(!d||!d.expires_at)return false;var t=Date.parse(d.expires_at);if(isNaN(t)||t<=Date.now())return false;promoExpiresAt=d.expires_at;return true;}catch(e){return false;}}
 function promoClearStored(){try{localStorage.removeItem('sf_promo');}catch(e){}promoExpiresAt=null;}
-/* FREE-MONTH-ALL-USERS-2026-12-15: Steve Fame seulement. Tous les
-   telechargements MP3 + auto-download 1 clic gratuits pour TOUS
-   jusqu'au 2027-01-15 22:26:54 EST (un mois). Apres : retour
-   automatique au parcours payant/promo, auto-download gratuit
-   reserve au compte createur (a vie). Aucun code requis. */
-function freeAllActive(){return Date.now()<Date.parse('2027-01-16T03:26:54.000Z');}
 promoUnlocked=freeAllActive()||promoReadStored();if(!promoUnlocked)promoClearStored();
-setInterval(function(){if(!freeAllActive()&&promoUnlocked&&!window.__fameCreatorLifetime&&!promoReadStored()){promoUnlocked=false;promoExpiresAt=null;try{refreshTexts();}catch(e){}}},30000);
+setInterval(function(){if(!freeAllActive()&&promoUnlocked&&!window.__fameCreatorLifetime&&!promoReadStored()){promoUnlocked=false;promoExpiresAt=null;try{refreshTexts();}catch(e){}try{refreshDlLabels();}catch(e){}try{refreshLabels();}catch(e){}}},30000);
 /* CREATOR-DOWNLOADS-FOREVER-2026-12-15: le compte createur verifie par le
    serveur debloque tous les telechargements gratuitement a vie. Aucun code
    promo requis pour Steve; les visiteurs gardent le parcours payant/promo. */
@@ -2143,6 +2147,6 @@ window.BunkerAutoLogout={idleSeconds:900,warningSeconds:840,logoutNow:logout,las
   new MutationObserver(function(){if(creator)render();}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
-<script src="assets/creator-auto-download.js?v=20261215-free-month2" defer></script>
+<script src="assets/creator-auto-download.js?v=20261215-million-promo" defer></script>
 </body>
 </html>
