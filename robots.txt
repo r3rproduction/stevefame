@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://stevefame.omegaai-fame.com/sitemap.xml
