@@ -8715,17 +8715,17 @@
    "album_origine": "Stronger"
   },
   {
-   "titre": "Coming Back (Instrumental)",
+   "titre": "Coming Back",
    "album": "Stronger",
    "annee": "2028",
    "pochette": "assets/stronger-cover.png",
    "mid": "stronger-02-coming-back",
-   "mp3_url": "https://fame-server.thastevefame.workers.dev/mp3/stronger-02-coming-back.mp3",
+   "mp3_url": "https://fame-server.thastevefame.workers.dev/mp3/stronger-02-coming-back.mp3?v=20261216-vocal",
    "jouable": true,
    "ecoute_url": null,
    "ecoute_label": null,
-   "duree": "2:48",
-   "duree_s": 168,
+   "duree": "2:33",
+   "duree_s": 152.768,
    "chanson_origine": "Coming Back",
    "album_origine": "Stronger"
   },

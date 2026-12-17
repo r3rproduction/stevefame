@@ -1356,7 +1356,7 @@ footer a{display:inline-block;min-height:48px;padding:12px 20px;font-size:1rem;l
 </section>
 <section class="page-section" id="stronger">
 <h2 data-fr="Stronger (2028)" data-en="Stronger (2028)">Stronger (2028)</h2>
-<p data-fr="Prochain album de Steve Fame : Stronger (2028), annoncé sur ce portail. Aucun titre de l'album n'est confirmé pour l'instant." data-en="Steve Fame's next album: Stronger (2028), as announced on this portal. No track titles are confirmed yet.">Prochain album de Steve Fame : Stronger (2028), annoncé sur ce portail. Aucun titre de l'album n'est confirmé pour l'instant.</p>
+<p data-fr="Prochain album de Steve Fame : Stronger (2028). « Coming Back », piste 2, est en ligne en version vocale remasterisée." data-en="Steve Fame's next album: Stronger (2028). “Coming Back,” track 2, is online in a remastered vocal version.">Prochain album de Steve Fame : Stronger (2028). « Coming Back », piste 2, est en ligne en version vocale remasterisée.</p>
 </section>
 <section class="page-section" id="instrumentaux">
 <h2 data-fr="Instrumentaux" data-en="Instrumentals">Instrumentaux</h2>
@@ -1849,10 +1849,10 @@ if(typeof setLang==='function'){var _songsSetLang=setLang;setLang=function(l){_s
 </script>
 
 <script src="assets/fame-panels.js" defer></script><script src="assets/fame-core.js"></script>
-<script>window.LECTEUR_PLAYLIST_URL='assets/lecteur-playlist.json?v=20261215-retrait';</script>
+<script>window.LECTEUR_PLAYLIST_URL='assets/lecteur-playlist.json?v=20261216-coming-back';</script>
 <script src="assets/player-engine.js" defer></script>
 <script src="assets/stevefame-subassistant.js" defer></script>
-<script src="assets/discographie.js" defer></script>
+<script src="assets/discographie.js?v=20261216-coming-back" defer></script>
 <script src="assets/compteur-ecoutes.js" defer></script>
 
 
@@ -1965,7 +1965,7 @@ refresh();
 <!-- optimisation-ultime-v2: titres differes en JSON (staging) -->
 <script>
 (function(){
-  var URL_JSON='assets/stevefame-titres.json?v=20261215-retrait';
+  var URL_JSON='assets/stevefame-titres.json?v=20261216-coming-back';
   function inject(data){
     Object.keys(data.fragments||{}).forEach(function(k){
       var ph=document.querySelector('[data-deferred="'+k+'"]');
